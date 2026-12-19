@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مكتبة VORTEX</title>
+  <style>
+    :root{--bg:#070b14;--surf:#0e1626;--card:#152036;--inp:#090f1c;--pri:#38bdf8;--pri2:#2563eb;--ok:#34d399;--warn:#fbbf24;--err:#f87171;--txt:#f1f5f9;--mut:#9fb0c9;--bd:#2a3d5e}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--txt);line-height:1.6}
+    .wrap{max-width:1120px;margin:0 auto;padding:12px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#0e1b33;border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+    .logo{font-size:1.3rem;font-weight:900;color:var(--pri)}
+    .sub{color:var(--mut);font-size:.82rem}
+    .btn{background:var(--pri2);color:#fff;border:0;padding:8px 12px;border-radius:9px;cursor:pointer;font-weight:700;font-size:.84rem}
+    .btn-o{background:var(--inp);color:var(--txt);border:1px solid var(--bd)}
+    .btn-ok{background:var(--ok);color:#04251a}
+    .btn-w{background:var(--warn);color:#1f1300}
+    .btn-d{background:rgba(248,113,113,.16);color:var(--err);border:1px solid rgba(248,113,113,.35);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:.8rem}
+    input,select,textarea{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--bd);background:var(--inp);color:var(--txt);margin-bottom:7px;font-size:.9rem}
+    .chips{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 12px}
+    .chip{background:var(--surf);color:var(--mut);border:1px solid var(--bd);padding:6px 13px;border-radius:999px;cursor:pointer;font-size:.82rem;font-weight:700}
+    .chip.active{background:var(--pri);color:#04111f;border-color:var(--pri)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+    .card{background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+    .badge{background:rgba(56,189,248,.16);color:#7dd3fc;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:700}
+    .price{color:var(--ok);font-weight:800;font-size:.82rem}
+    .panel{display:none;background:var(--surf);border:2px solid var(--pri);border-radius:14px;padding:14px;margin:10px 0}
+    .panel.show{display:block}
+    .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+    .tab{background:var(--inp);color:var(--mut);border:1px solid var(--bd);padding:6px 11px;border-radius:8px;cursor:pointer;font-size:.82rem}
+    .tab.active{background:var(--pri2);color:#fff}
+    .out{background:var(--inp);border:1px solid var(--bd);border-radius:9px;padding:10px;white-space:pre-wrap;margin-top:6px;font-size:.88rem}
+    .item{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--inp);border:1px solid var(--bd);padding:8px 10px;border-radius:8px;margin-bottom:5px}
+    .clock{font-size:1.8rem;font-weight:900;color:var(--pri);text-align:center;direction:ltr}
+    .continent{fill:#183254;stroke:#38bdf8;stroke-width:2;cursor:pointer}
+    .continent.sel,.continent:hover{fill:#2563eb}
+    .reader{background:var(--inp);border:1px solid var(--bd);border-radius:9px;padding:10px;max-height:240px;overflow-y:auto;white-space:pre-wrap;margin-top:8px}
+    .toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#0b192c;color:#fff;border:1px solid var(--ok);padding:8px 16px;border-radius:999px;display:none;z-index:999}
+    .toast.show{display:block}
+    @media(max-width:650px){.row2,.row3{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <span class="logo">VORTEX</span>
+      <span id="catTitle" style="font-weight:800;margin-right:6px">كل المكتبة</span>
+      <div class="sub">17 أداة: صحة، نقاهة، كتب، خريطة، منبه، بومودورو، ديون، فواتير، وحاسبات</div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" data-open="pAdd" data-title="إضافة أداة جديدة">+ أضف أداة</button>
+      <button type="button" class="btn btn-o" data-open="pBackup" data-title="النسخ الاحتياطي JSON">JSON</button>
+    </div>
+  </div>
+
+  <input id="q" type="search" placeholder="ابحث عن أداة..." />
+
+  <div class="chips" id="chips">
+    <button type="button" class="chip active" data-cat="الكل">الكل</button>
+    <button type="button" class="chip" data-cat="الصحة">الصحة واللياقة</button>
+    <button type="button" class="chip" data-cat="المعرفة">المعرفة</button>
+    <button type="button" class="chip" data-cat="الأفراد">الأفراد</button>
+    <button type="button" class="chip" data-cat="تجار">تجار</button>
+    <button type="button" class="chip" data-cat="الشركات">الشركات</button>
+  </div>
+
+  <section id="panelHost" class="panel">
+    <div class="row" style="margin-bottom:8px">
+      <strong id="panelTitle" style="color:var(--pri)">أداة</strong>
+      <button type="button" class="btn-d" id="closePanelBtn">إغلاق ✕</button>
+    </div>
+
+    <div id="pHealth" class="view" style="display:none">
+      <div class="tabs" id="hTabs">
+        <button type="button" class="tab active" data-ht="diet">الأكل الصحي</button>
+        <button type="button" class="tab" data-ht="workout">التمارين والرياضة</button>
+        <button type="button" class="tab" data-ht="fitness">اللياقة</button>
+        <button type="button" class="tab" data-ht="tips">النصائح</button>
+      </div>
+      <div id="ht_diet" class="hv">
+        <div class="row3"><input id="mealName" placeholder="الوجبة" /><input id="mealCal" type="number" placeholder="سعرات" /><input id="mealNote" placeholder="ملاحظة" /></div>
+        <button type="button" class="btn" id="addMealBtn" style="width:100%">+ تسجيل وجبة</button>
+        <div id="mealSum" class="out"></div>
+        <div id="mealList"></div>
+      </div>
+      <div id="ht_workout" class="hv" style="display:none">
+        <div class="row3"><input id="exName" placeholder="التمرين" /><input id="exMin" type="number" value="20" /><input id="exSets" type="number" value="3" /></div>
+        <button type="button" class="btn btn-ok" id="addWorkBtn" style="width:100%">+ إضافة تمرين</button>
+        <div id="workList"></div>
+      </div>
+      <div id="ht_fitness" class="hv" style="display:none">
+        <div class="row3"><input id="fitW" type="number" placeholder="أكواب الماء" /><input id="fitSt" type="number" placeholder="الخطوات" /><input id="fitSl" type="number" step="0.5" placeholder="ساعات النوم" /></div>
+        <button type="button" class="btn" id="saveFitBtn" style="width:100%">حفظ اللياقة</button>
+        <div id="fitOut" class="out"></div>
+      </div>
+      <div id="ht_tips" class="hv" style="display:none">
+        <div class="row2"><input id="tipInp" placeholder="أضف نصيحة..." /><button type="button" class="btn" id="addTipBtn">+ حفظ</button></div>
+        <div id="tipList"></div>
+      </div>
+    </div>
+
+    <div id="pRecovery" class="view" style="display:none">
+      <div id="recInfo" class="out">لم تبدأ فترة نقاهة بعد.</div>
+      <div id="recClock" class="clock">00:00:00</div>
+      <input id="recNote" placeholder="ملاحظة فترة النقاهة" />
+      <div class="row3">
+        <button type="button" class="btn btn-ok" id="recStartBtn">بدء النقاهة</button>
+        <button type="button" class="btn btn-w" id="recEndBtn">إنهاء وحفظ</button>
+        <button type="button" class="btn btn-o" id="recCancelBtn">إلغاء</button>
+      </div>
+      <div id="recHist" style="margin-top:8px"></div>
+    </div>
+
+    <div id="pBooks" class="view" style="display:none">
+      <div class="row2"><input id="bkTitle" placeholder="عنوان الكتاب" /><input id="bkAuthor" placeholder="المؤلف" /></div>
+      <input id="bkProg" type="number" min="0" max="100" value="0" placeholder="نسبة القراءة %" />
+      <textarea id="bkText" rows="4" placeholder="نص الكتاب أو ملخص..."></textarea>
+      <button type="button" class="btn" id="saveBookBtn" style="width:100%">+ حفظ الكتاب</button>
+      <div id="bookList" style="margin-top:8px"></div>
+      <div id="bookReader" class="reader">اختر كتاباً لقراءته.</div>
+    </div>
+
+    <div id="pMap" class="view" style="display:none">
+      <svg viewBox="0 0 800 340" style="width:100%;height:auto;background:#060d1a;border-radius:9px;border:1px solid var(--bd)">
+        <path class="continent" data-c="أمريكا الشمالية" d="M80,55 L235,50 L255,140 L175,200 L110,160 Z" />
+        <path class="continent" data-c="أمريكا الجنوبية" d="M215,210 L295,230 L255,325 L200,300 Z" />
+        <path class="continent" data-c="أوروبا" d="M350,55 L465,50 L480,125 L380,138 Z" />
+        <path class="continent sel" data-c="أفريقيا" d="M360,148 L470,154 L502,244 L428,320 L368,248 Z" />
+        <path class="continent" data-c="آسيا" d="M485,62 L725,58 L742,198 L562,228 L492,162 Z" />
+        <path class="continent" data-c="أوقيانوسيا" d="M625,252 L735,265 L715,326 L628,315 Z" />
+      </svg>
+      <div id="mapOut" class="out">القارة المختارة: أفريقيا</div>
+      <div class="row2" style="margin-top:6px"><input id="pinCity" placeholder="مدينة أو شحنة" /><button type="button" class="btn" id="addPinBtn">+ حفظ دبوس</button></div>
+      <div id="pinList"></div>
+    </div>
+
+    <div id="pAlarm" class="view" style="display:none">
+      <div class="row2"><input id="alTime" type="time" /><input id="alLbl" placeholder="عنوان المنبه" /></div>
+      <button type="button" class="btn" id="addAlBtn" style="width:100%">+ إضافة منبه</button>
+      <div id="alList" style="margin-top:6px"></div>
+      <div class="row3" style="margin-top:8px"><input id="tmMin" type="number" value="5" min="1" /><button type="button" class="btn btn-ok" id="tmStartBtn">بدء المؤقت</button><button type="button" class="btn btn-o" id="tmStopBtn">إيقاف</button></div>
+      <div id="tmOut" class="clock" style="font-size:1.4rem">00:00</div>
+    </div>
+
+    <div id="pPomo" class="view" style="display:none">
+      <div class="row2"><button type="button" class="btn" id="pm25Btn">تركيز 25 د</button><button type="button" class="btn btn-ok" id="pm5Btn">استراحة 5 د</button></div>
+      <div id="pmLbl" style="text-align:center;color:var(--mut);margin-top:6px">جاهز</div>
+      <div id="pmOut" class="clock">25:00</div>
+      <button type="button" class="btn btn-o" id="pmStopBtn" style="width:100%">إيقاف</button>
+    </div>
+
+    <div id="pClock" class="view" style="display:none">
+      <select id="tzSel"><option value="Africa/Algiers">الجزائر / بسكرة</option><option value="Asia/Riyadh">الرياض</option><option value="Africa/Cairo">القاهرة</option><option value="Europe/London">لندن</option><option value="America/New_York">نيويورك</option></select>
+      <div id="clkOut" class="clock">--:--:--</div>
+    </div>
+
+    <div id="pBirth" class="view" style="display:none"><input id="bInp" type="date" /><button type="button" class="btn" id="bCalcBtn" style="width:100%">احسب</button><div id="bOut" class="out"></div></div>
+    <div id="pTodo" class="view" style="display:none"><div class="row2"><input id="tdInp" placeholder="مهمة..." /><button type="button" class="btn" id="tdAddBtn">إضافة</button></div><div id="tdList" style="margin-top:6px"></div><button type="button" class="btn btn-ok" id="tdCopyBtn" style="width:100%">نسخ المهام</button></div>
+    <div id="pNotes" class="view" style="display:none"><textarea id="ntArea" rows="4"></textarea><button type="button" class="btn" id="ntSaveBtn" style="width:100%">حفظ</button><div id="ntOut" class="out"></div></div>
+    <div id="pCalc" class="view" style="display:none"><div class="row2"><input id="cCost" type="number" value="100" /><input id="cShip" type="number" value="20" /></div><input id="cMar" type="number" value="30" /><button type="button" class="btn" id="cBtn" style="width:100%">احسب</button><div id="cOut" class="out"></div></div>
+    <div id="pDel" class="view" style="display:none"><div class="row2"><input id="dSell" type="number" value="2500" /><input id="dProd" type="number" value="1500" /></div><div class="row2"><input id="dFee" type="number" value="500" /><input id="dAds" type="number" value="200" /></div><button type="button" class="btn" id="dBtn" style="width:100%">احسب الصافي</button><div id="dOut" class="out"></div></div>
+    <div id="pDisc" class="view" style="display:none"><div class="row2"><input id="pPr" type="number" value="1000" /><input id="pPc" type="number" value="15" /></div><button type="button" class="btn" id="pBtn" style="width:100%">احسب</button><div id="pOut" class="out"></div></div>
+    <div id="pBreak" class="view" style="display:none"><div class="row3"><input id="beF" type="number" value="50000" /><input id="beP" type="number" value="2500" /><input id="beV" type="number" value="1500" /></div><button type="button" class="btn" id="beBtn" style="width:100%">احسب التعادل</button><div id="beOut" class="out"></div></div>
+    <div id="pLedger" class="view" style="display:none"><div class="row3"><input id="ldN" placeholder="البند" /><input id="ldA" type="number" placeholder="المبلغ" /><select id="ldT"><option>دين لنا</option><option>دين علينا</option><option>مصروف</option></select></div><button type="button" class="btn" id="ldBtn" style="width:100%">+ تسجيل</button><div id="ldSum" class="out"></div><div id="ldList"></div></div>
+    <div id="pConv" class="view" style="display:none"><div class="row3"><input id="cvA" type="number" value="100" /><input id="cvR" type="number" value="220" /><select id="cvM"><option value="mul">ضرب</option><option value="div">قسمة</option><option value="kg">كجم → رطل</option><option value="km">كم → ميل</option></select></div><button type="button" class="btn" id="cvBtn" style="width:100%">تحويل</button><div id="cvOut" class="out"></div></div>
+    <div id="pInv" class="view" style="display:none"><div class="row2"><input id="invC" placeholder="العميل" /><input id="invTx" type="number" value="0" /></div><div class="row3"><input id="invI" placeholder="البند" /><input id="invQ" type="number" value="1" /><input id="invP" type="number" value="50" /></div><button type="button" class="btn" id="invAddBtn" style="width:100%">+ إضافة بند</button><div id="invOut" class="out"></div><button type="button" class="btn btn-ok" id="invCopyBtn" style="width:100%;margin-top:6px">نسخ الفاتورة</button></div>
+    <div id="pAdd" class="view" style="display:none"><input id="tN" placeholder="اسم الأداة" /><div class="row2"><select id="tC"><option>الصحة</option><option>المعرفة</option><option>الأفراد</option><option>تجار</option><option>الشركات</option></select><input id="tP" value="مجاني" /></div><textarea id="tD" rows="2" placeholder="الوصف"></textarea><button type="button" class="btn" id="tSaveBtn" style="width:100%">حفظ الأداة</button></div>
+    <div id="pBackup" class="view" style="display:none"><div class="row2"><button type="button" class="btn" id="expBtn">تصدير</button><button type="button" class="btn btn-o" id="impBtn">استيراد</button></div><textarea id="bkArea" rows="6"></textarea></div>
+  </section>
+
+  <div id="grid" class="grid"></div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+(function(){
+  var KEY="vx_full_v1";
+  var TOOLS=[
+    ["pHealth","الصحة واللياقة والنصائح","الصحة","الأكل الصحي، التمارين، اللياقة، ونصائح يومية.","مجاني"],
+    ["pRecovery","فترة النقاهة","الصحة","تسجيل وقت البدء وحساب المدة المنقضية.","مجاني"],
+    ["pBooks","مكتبة الكتب","المعرفة","حفظ وقراءة الكتب والملخصات.","مجاني"],
+    ["pMap","خريطة العالم","الأفراد","قارات تفاعلية ودبابيس محفوظة.","مجاني"],
+    ["pAlarm","المنبه والمؤقت","الأفراد","منبهات ومؤقت تنازلي.","مجاني"],
+    ["pPomo","مؤقت بومودورو","الأفراد","جلسات 25 دقيقة واستراحة 5 دقائق.","مجاني"],
+    ["pClock","الساعة العالمية","الأفراد","الوقت حسب المدينة.","مجاني"],
+    ["pBirth","العمر والميلاد","الأفراد","حساب العمر والعد التنازلي.","مجاني"],
+    ["pTodo","المهام اليومية","الأفراد","قائمة مهام ونسخ سريع.","مجاني"],
+    ["pNotes","ملاحظات سريعة","الأفراد","تدوين وحفظ الملاحظات.","مجاني"],
+    ["pConv","محول الوحدات","الأفراد","تحويل عملات وأوزان ومسافات.","مجاني"],
+    ["pCalc","حاسبة هامش الربح","تجار","حساب التكلفة وسعر البيع والربح.","مجاني"],
+    ["pDel","حاسبة التوصيل","تجار","صافي الربح بعد التوصيل والإعلان.","مجاني"],
+    ["pDisc","حاسبة الخصم","تجار","السعر النهائي بعد الخصم.","مجاني"],
+    ["pBreak","نقطة التعادل","تجار","عدد الوحدات لتغطية التكاليف.","مجاني"],
+    ["pLedger","دفتر الديون","تجار","متابعة الديون والمصاريف.","مجاني"],
+    ["pInv","مساعد الفواتير","الشركات","بنود الفاتورة والنسخ.","Pro"]
+  ];
+  var S={meals:[],workouts:[{name:"مشي سريع",minutes:15,sets:1}],fitness:{w:0,st:0,sl:0},tips:["اشرب ماءً بانتظام."],recActive:null,recHist:[],books:[{title:"دليل الإنتاجية",author:"VORTEX",progress:20,content:"قسّم مهامك اليومية إلى 3 أولويات."}],pins:[{cont:"أفريقيا",city:"بسكرة"}],alarms:[],tasks:[],notes:"",birth:"",ledger:[],inv:{client:"",tax:0,items:[]},extraTools:[]};
+  try{var raw=localStorage.getItem(KEY);if(raw){var d=JSON.parse(raw);if(d&&typeof d==="object")for(var k in S)if(d[k]!==undefined)S[k]=d[k];}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+  function $(id){return document.getElementById(id);}
+  function toast(t){var el=$("toast");el.textContent=t;el.className="toast show";clearTimeout(toast._t);toast._t=setTimeout(function(){el.className="toast";},1700);}
+  function p2(n){return (n<10?"0":"")+n;}
+  function copy(t){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast("تم النسخ");},function(){toast("تعذر النسخ");});else toast("تعذر النسخ");}
+
+  var curCat="الكل",curCont="أفريقيا",clkInt=null,recInt=null,tmInt=null,pmInt=null;
+
+  function renderGrid(){
+    var q=($("q").value||"").trim().toLowerCase();
+    var list=S.extraTools.concat(TOOLS);
+    var g=$("grid");g.innerHTML="";
+    for(var i=0;i<list.length;i++){
+      var t=list[i];
+      if(curCat!=="الكل"&&t[2]!==curCat)continue;
+      if(q&&(t[1]+" "+t[2]+" "+t[3]).toLowerCase().indexOf(q)===-1)continue;
+      var card=document.createElement("div");card.className="card";
+      card.innerHTML='<div><span class="badge">'+t[2]+'</span><h3 style="margin:6px 0 3px">'+t[1]+'</h3><div class="sub">'+t[3]+'</div></div><div class="row"><span class="price">'+t[4]+'</span><button type="button" class="btn">فتح الأداة</button></div>';
+      (function(tool){card.querySelector("button").addEventListener("click",function(){openPanel(tool[0],tool[1]);});})(t);
+      g.appendChild(card);
+    }
+  }
+
+  function openPanel(id,title){
+    var vs=document.querySelectorAll(".view");for(var i=0;i<vs.length;i++)vs[i].style.display="none";
+    var v=$(id);if(!v)return;v.style.display="block";
+    $("panelTitle").textContent=title;$("panelHost").className="panel show";
+    clearInterval(clkInt);clearInterval(recInt);
+    if(id==="pHealth")renderHealth();
+    if(id==="pRecovery"){updRec();recInt=setInterval(updRec,1000);}
+    if(id==="pBooks")renderBooks();
+    if(id==="pMap")renderPins();
+    if(id==="pAlarm")renderAlarms();
+    if(id==="pClock"){updClock();clkInt=setInterval(updClock,1000);}
+    if(id==="pBirth"){$("bInp").value=S.birth||"";calcBirth();}
+    if(id==="pTodo")renderTasks();
+    if(id==="pNotes"){$("ntArea").value=S.notes||"";$("ntOut").textContent=S.notes||"";}
+    if(id==="pCalc")calcProfit();if(id==="pDel")calcDel();if(id==="pDisc")calcDisc();if(id==="pBreak")calcBreak();
+    if(id==="pLedger")renderLedger();if(id==="pConv")calcConv();if(id==="pInv")renderInv();if(id==="pBackup")$("bkArea").value=JSON.stringify(S,null,2);
+  }
+  $("closePanelBtn").addEventListener("click",function(){$("panelHost").className="panel";clearInterval(clkInt);clearInterval(recInt);});
+  document.querySelectorAll("[data-open]").forEach(function(b){b.addEventListener("click",function(){openPanel(b.getAttribute("data-open"),b.getAttribute("data-title"));});});
+
+  $("chips").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;curCat=b.getAttribute("data-cat");$("catTitle").textContent=curCat==="الكل"?"كل المكتبة":curCat;$("chips").querySelectorAll("button").forEach(function(x){x.classList.toggle("active",x===b);});renderGrid();});
+  $("q").addEventListener("input",renderGrid);
+
+  $("hTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var ht=b.getAttribute("data-ht");document.querySelectorAll(".hv").forEach(function(x){x.style.display=x.id==="ht_"+ht?"block":"none";});$("hTabs").querySelectorAll("button").forEach(function(x){x.classList.toggle("active",x===b);});});
+  function renderHealth(){
+    var sum=0,mh="";for(var i=0;i<S.meals.length;i++){sum+=+S.meals[i].cal||0;mh+='<div class="item"><span>🥗 '+S.meals[i].name+' ('+(S.meals[i].cal||0)+')</span><button type="button" class="btn-d" data-delm="'+i+'">حذف</button></div>';}
+    $("mealSum").textContent="السعرات: "+sum;$("mealList").innerHTML=mh;
+    var wh="";for(var j=0;j<S.workouts.length;j++)wh+='<div class="item"><span>🏃 '+S.workouts[j].name+' '+S.workouts[j].minutes+'د×'+S.workouts[j].sets+'</span><button type="button" class="btn-d" data-delw="'+j+'">حذف</button></div>';
+    $("workList").innerHTML=wh;
+    $("fitW").value=S.fitness.w||0;$("fitSt").value=S.fitness.st||0;$("fitSl").value=S.fitness.sl||0;
+    $("fitOut").textContent="ماء: "+(S.fitness.w||0)+" | خطوات: "+(S.fitness.st||0)+" | نوم: "+(S.fitness.sl||0);
+    var th="";for(var k=0;k<S.tips.length;k++)th+='<div class="item"><span>💡 '+S.tips[k]+'</span><button type="button" class="btn-d" data-delt="'+k+'">حذف</button></div>';
+    $("tipList").innerHTML=th;
+  }
+  $("addMealBtn").addEventListener("click",function(){var n=$("mealName").value.trim();if(!n)return;S.meals.unshift({name:n,cal:+$("mealCal").value||0,note:$("mealNote").value.trim()});$("mealName").value="";$("mealCal").value="";$("mealNote").value="";save();renderHealth();});
+  $("addWorkBtn").addEventListener("click",function(){var n=$("exName").value.trim();if(!n)return;S.workouts.unshift({name:n,minutes:+$("exMin").value||10,sets:+$("exSets").value||1});$("exName").value="";save();renderHealth();});
+  $("saveFitBtn").addEventListener("click",function(){S.fitness={w:+$("fitW").value||0,st:+$("fitSt").value||0,sl:+$("fitSl").value||0};save();renderHealth();toast("تم الحفظ");});
+  $("addTipBtn").addEventListener("click",function(){var t=$("tipInp").value.trim();if(!t)return;S.tips.unshift(t);$("tipInp").value="";save();renderHealth();});
+  $("pHealth").addEventListener("click",function(e){if(e.target.dataset.delm!==undefined){S.meals.splice(+e.target.dataset.delm,1);save();renderHealth();}if(e.target.dataset.delw!==undefined){S.workouts.splice(+e.target.dataset.delw,1);save();renderHealth();}if(e.target.dataset.delt!==undefined){S.tips.splice(+e.target.dataset.delt,1);save();renderHealth();}});
+
+  function fmtDur(s){s=Math.max(0,Math.floor(s));return p2(Math.floor(s/3600))+":"+p2(Math.floor(s%3600/60))+":"+p2(s%60);}
+  function updRec(){
+    if(S.recActive){$("recInfo").textContent="بدأت: "+new Date(S.recActive.start).toLocaleTimeString("ar-EG",{hour12:true});$("recClock").textContent=fmtDur((Date.now()-S.recActive.start)/1000);}
+    else{$("recInfo").textContent="لم تبدأ فترة نقاهة بعد.";$("recClock").textContent="00:00:00";}
+    var h="";for(var i=0;i<S.recHist.length;i++){var r=S.recHist[i];h+='<div class="item"><span>🧘 '+r.dur+' ('+r.startTxt+') — '+r.note+'</span><button type="button" class="btn-d" data-delr="'+i+'">حذف</button></div>';}
+    $("recHist").innerHTML=h;
+  }
+  $("recStartBtn").addEventListener("click",function(){S.recActive={start:Date.now(),note:$("recNote").value.trim()};save();updRec();toast("تم تسجيل وقت البدء");});
+  $("recCancelBtn").addEventListener("click",function(){S.recActive=null;save();updRec();});
+  $("recEndBtn").addEventListener("click",function(){if(!S.recActive)return;var sec=Math.max(1,Math.floor((Date.now()-S.recActive.start)/1000));S.recHist.unshift({startTxt:new Date(S.recActive.start).toLocaleTimeString("ar-EG",{hour12:true}),dur:fmtDur(sec),note:$("recNote").value.trim()||S.recActive.note||"نقاهة"});S.recActive=null;$("recNote").value="";save();updRec();toast("تم الحفظ");});
+  $("recHist").addEventListener("click",function(e){if(e.target.dataset.delr!==undefined){S.recHist.splice(+e.target.dataset.delr,1);save();updRec();}});
+
+  function renderBooks(){var h="";for(var i=0;i<S.books.length;i++)h+='<div class="item"><span>📖 '+S.books[i].title+' ('+S.books[i].progress+'%)</span><div class="row"><button type="button" class="btn" data-rb="'+i+'">قراءة</button><button type="button" class="btn-d" data-db="'+i+'">حذف</button></div></div>';$("bookList").innerHTML=h;}
+  $("saveBookBtn").addEventListener("click",function(){var t=$("bkTitle").value.trim();if(!t)return;S.books.unshift({title:t,author:$("bkAuthor").value.trim()||"عام",progress:+$("bkProg").value||0,content:$("bkText").value||""});$("bkTitle").value="";$("bkAuthor").value="";$("bkText").value="";save();renderBooks();toast("تم حفظ الكتاب");});
+  $("bookList").addEventListener("click",function(e){if(e.target.dataset.rb!==undefined){var b=S.books[+e.target.dataset.rb];if(b)$("bookReader").textContent=b.title+"\n\n"+b.content;}if(e.target.dataset.db!==undefined){S.books.splice(+e.target.dataset.db,1);save();renderBooks();}});
+
+  document.querySelectorAll(".continent").forEach(function(p){p.addEventListener("click",function(){curCont=p.dataset.c;document.querySelectorAll(".continent").forEach(function(x){x.classList.toggle("sel",x===p);});$("mapOut").textContent="القارة المختارة: "+curCont;});});
+  function renderPins(){var h="";for(var i=0;i<S.pins.length;i++)h+='<div class="item"><span>📍 '+S.pins[i].city+' ('+S.pins[i].cont+')</span><button type="button" class="btn-d" data-dp="'+i+'">حذف</button></div>';$("pinList").innerHTML=h;}
+  $("addPinBtn").addEventListener("click",function(){var c=$("pinCity").value.trim();if(!c)return;S.pins.unshift({cont:curCont,city:c});$("pinCity").value="";save();renderPins();});
+  $("pinList").addEventListener("click",function(e){if(e.target.dataset.dp!==undefined){S.pins.splice(+e.target.dataset.dp,1);save();renderPins();}});
+
+  function renderAlarms(){var h="";for(var i=0;i<S.alarms.length;i++)h+='<div class="item"><span>⏰ '+S.alarms[i].time+' — '+S.alarms[i].label+'</span><button type="button" class="btn-d" data-da="'+i+'">حذف</button></div>';$("alList").innerHTML=h;}
+  $("addAlBtn").addEventListener("click",function(){var tm=$("alTime").value;if(!tm)return;S.alarms.unshift({time:tm,label:$("alLbl").value.trim()||"منبه"});$("alLbl").value="";save();renderAlarms();});
+  $("alList").addEventListener("click",function(e){if(e.target.dataset.da!==undefined){S.alarms.splice(+e.target.dataset.da,1);save();renderAlarms();}});
+  function runCd(sec,outId,doneMsg,ref){clearInterval(ref[0]);var r=sec;function step(){$(outId).textContent=p2(Math.floor(r/60))+":"+p2(r%60);if(r<=0){clearInterval(ref[0]);toast(doneMsg);}r--;}step();ref[0]=setInterval(step,1000);}
+  var tRef=[null],pRef=[null];
+  $("tmStartBtn").addEventListener("click",function(){runCd(Math.max(1,+$("tmMin").value||1)*60,"tmOut","انتهى المؤقت",tRef);});
+  $("tmStopBtn").addEventListener("click",function(){clearInterval(tRef[0]);$("tmOut").textContent="00:00";});
+  $("pm25Btn").addEventListener("click",function(){$("pmLbl").textContent="تركيز 25 دقيقة";runCd(25*60,"pmOut","انتهت جلسة التركيز",pRef);});
+  $("pm5Btn").addEventListener("click",function(){$("pmLbl").textContent="استراحة 5 دقائق";runCd(5*60,"pmOut","انتهت الاستراحة",pRef);});
+  $("pmStopBtn").addEventListener("click",function(){clearInterval(pRef[0]);$("pmLbl").textContent="متوقف";$("pmOut").textContent="25:00";});
+
+  function updClock(){$("clkOut").textContent=new Date().toLocaleTimeString("ar-EG",{timeZone:$("tzSel").value,hour12:true});}
+  $("tzSel").addEventListener("change",updClock);
+  function calcBirth(){var v=$("bInp").value;if(!v)return;S.birth=v;save();var y=new Date().getFullYear()-new Date(v).getFullYear();$("bOut").textContent="العمر التقريبي: "+Math.max(0,y)+" سنة";}
+  $("bCalcBtn").addEventListener("click",calcBirth);
+
+  function renderTasks(){var h="";for(var i=0;i<S.tasks.length;i++)h+='<div class="item"><label><input type="checkbox" data-tc="'+i+'" '+(S.tasks[i].done?"checked":"")+' /> '+S.tasks[i].text+'</label><button type="button" class="btn-d" data-td="'+i+'">حذف</button></div>';$("tdList").innerHTML=h;}
+  $("tdAddBtn").addEventListener("click",function(){var t=$("tdInp").value.trim();if(!t)return;S.tasks.unshift({text:t,done:false});$("tdInp").value="";save();renderTasks();});
+  $("tdList").addEventListener("click",function(e){if(e.target.dataset.tc!==undefined){S.tasks[+e.target.dataset.tc].done=e.target.checked;save();}if(e.target.dataset.td!==undefined){S.tasks.splice(+e.target.dataset.td,1);save();renderTasks();}});
+  $("tdCopyBtn").addEventListener("click",function(){copy(S.tasks.map(function(x){return (x.done?"☑ ":"☐ ")+x.text;}).join("\n"));});
+
+  $("ntSaveBtn").addEventListener("click",function(){S.notes=$("ntArea").value;save();$("ntOut").textContent=S.notes;toast("تم الحفظ");});
+  function calcProfit(){var t=(+$("cCost").value||0)+(+$("cShip").value||0),m=+$("cMar").value||0;if(m>=100)return;var s=t/(1-m/100);$("cOut").textContent="التكلفة: "+t.toFixed(2)+"\nالبيع: "+s.toFixed(2)+"\nالربح: "+(s-t).toFixed(2);}
+  $("cBtn").addEventListener("click",calcProfit);
+  function calcDel(){$("dOut").textContent="الصافي: "+((+$("dSell").value||0)-(+$("dProd").value||0)-(+$("dFee").value||0)-(+$("dAds").value||0)).toFixed(2);}
+  $("dBtn").addEventListener("click",calcDel);
+  function calcDisc(){var p=+$("pPr").value||0,r=+$("pPc").value||0,s=p*r/100;$("pOut").textContent="الخصم: "+s.toFixed(2)+"\nالنهائي: "+(p-s).toFixed(2);}
+  $("pBtn").addEventListener("click",calcDisc);
+  function calcBreak(){var f=+$("beF").value||0,cm=(+$("beP").value||0)-(+$("beV").value||0);$("beOut").textContent=cm>0?"نقطة التعادل: "+Math.ceil(f/cm)+" وحدة":"السعر يجب أن يتجاوز التكلفة.";}
+  $("beBtn").addEventListener("click",calcBreak);
+
+  function renderLedger(){var r=0,o=0,e=0,h="";for(var i=0;i<S.ledger.length;i++){var x=S.ledger[i];if(x.type==="دين لنا")r+=x.amt;else if(x.type==="دين علينا")o+=x.amt;else e+=x.amt;h+='<div class="item"><span>'+x.name+' ('+x.type+') '+x.amt+'</span><button type="button" class="btn-d" data-dl="'+i+'">حذف</button></div>';}$("ldSum").textContent="لنا: "+r+" | علينا: "+o+" | مصاريف: "+e;$("ldList").innerHTML=h;}
+  $("ldBtn").addEventListener("click",function(){var n=$("ldN").value.trim(),a=+$("ldA").value||0;if(!n||!a)return;S.ledger.unshift({name:n,amt:a,type:$("ldT").value});$("ldN").value="";$("ldA").value="";save();renderLedger();});
+  $("ldList").addEventListener("click",function(e){if(e.target.dataset.dl!==undefined){S.ledger.splice(+e.target.dataset.dl,1);save();renderLedger();}});
+
+  function calcConv(){var a=+$("cvA").value||0,r=+$("cvR").value||1,m=$("cvM").value,res=m==="mul"?a*r:m==="div"?(r?a/r:0):m==="kg"?a*2.20462:a*0.621371;$("cvOut").textContent="النتيجة: "+res.toFixed(2);}
+  $("cvBtn").addEventListener("click",calcConv);
+
+  function renderInv(){var sub=0,ls=["فاتورة VORTEX — "+($("invC").value||"عميل")];for(var i=0;i<S.inv.items.length;i++){var it=S.inv.items[i],t=it.q*it.p;sub+=t;ls.push(it.n+" ("+it.q+"×"+it.p+")="+t);}var tx=sub*((+$("invTx").value||0)/100);ls.push("النهائي: "+(sub+tx).toFixed(2));$("invOut").textContent=ls.join("\n");}
+  $("invAddBtn").addEventListener("click",function(){var n=$("invI").value.trim();if(!n)return;S.inv.items.push({n:n,q:+$("invQ").value||1,p:+$("invP").value||0});$("invI").value="";save();renderInv();});
+  $("invCopyBtn").addEventListener("click",function(){copy($("invOut").textContent);});
+
+  $("tSaveBtn").addEventListener("click",function(){var n=$("tN").value.trim(),d=$("tD").value.trim();if(!n||!d)return;S.extraTools.unshift(["pNotes",n,$("tC").value,d,$("tP").value.trim()||"مجاني"]);$("tN").value="";$("tD").value="";save();renderGrid();$("panelHost").className="panel";toast("تمت الإضافة");});
+  $("expBtn").addEventListener("click",function(){$("bkArea").value=JSON.stringify(S,null,2);toast("تم التصدير");});
+  $("impBtn").addEventListener("click",function(){try{var d=JSON.parse($("bkArea").value);if(d&&typeof d==="object"){S=d;save();renderGrid();toast("تم الاستيراد");}}catch(e){toast("JSON غير صحيح");}});
+
+  renderGrid();
+})();
+</script>
+</body>
+</html>
